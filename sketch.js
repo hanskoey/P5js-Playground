@@ -1,135 +1,215 @@
-let jump;
+// ----- Constants -----
+const WIDTH = 400;
+const HEIGHT = 400;
+const GROUND_Y = 260;
+const MOVE_SPEED = 2;
+const JUMP_STRENGTH = -15;
+const GRAVITY = 1;
+const CARROT_SIZE = 40;
+const CARROT_COUNT = 3;
+const START_LIVES = 3;
+
+// ----- Assets and state -----
 let walk;
 let bg;
 let carrot;
-let s;
-var bnuy;
+let bnuy;
 let foods = [];
-let foodNumber = 3;
-let pressedKey = {};
-var WIDTH = 400;
-var HEIGHT = 400;
+let score = 0;
+let lives = START_LIVES;
+let gameOver = false;
 
-function preload(){
+function preload() {
   walk = loadImage('/assets/bunny_walkkk.png');
   bg = loadImage('/assets/background.jpg');
   carrot = loadImage('/assets/carrot.png');
 }
 
-function Sprite(sheet, x, y, scl){
+// ----- Bunny -----
+function Sprite(sheet, x, y, scl) {
   this.sheet = sheet;
   this.scale = scl;
   this.x = x;
   this.y = y;
   this.h = sheet.height;
+  this.size = this.h * this.scale;
   this.frame = 0;
   this.frames = sheet.width / sheet.height;
-  this.direction = 'left'; // default direction
-  this.vy = 0;           // vertical speed
-  this.gravity = 1;      // gravity force
+  this.direction = 'left';
+  this.vy = 0;
   this.isJumping = false;
+  this.isMoving = false;
 
+  this.update = function () {
+    // Horizontal movement from held keys
+    this.isMoving = false;
+    if (keyIsDown(65)) { // A
+      this.x -= MOVE_SPEED;
+      this.direction = 'left';
+      this.isMoving = true;
+    } else if (keyIsDown(68)) { // D
+      this.x += MOVE_SPEED;
+      this.direction = 'right';
+      this.isMoving = true;
+    }
+    this.x = constrain(this.x, 0, WIDTH - this.size);
 
-  this.draw = function() {
+    // Vertical physics
+    this.vy += GRAVITY;
+    this.y += this.vy;
+    if (this.y >= GROUND_Y) {
+      this.y = GROUND_Y;
+      this.vy = 0;
+      this.isJumping = false;
+    }
+
+    // Only advance the walk animation while moving
+    if (this.isMoving && !this.isJumping) {
+      this.frame += 0.1;
+      if (this.frame > this.frames) {
+        this.frame = 0;
+      }
+    }
+  };
+
+  this.jump = function () {
+    if (!this.isJumping) {
+      this.vy = JUMP_STRENGTH;
+      this.isJumping = true;
+    }
+  };
+
+  this.draw = function () {
     push();
     if (this.direction === 'right') {
-      // flip horizontally
-      translate(this.x + this.h * this.scale, this.y);
+      translate(this.x + this.size, this.y);
       scale(-1, 1);
     } else {
       translate(this.x, this.y);
     }
-
     image(
       this.sheet,
       0, 0,
-      this.h * this.scale, this.h * this.scale,
+      this.size, this.size,
       this.h * floor(this.frame), 0,
       this.h, this.h
     );
-
-    this.frame += 0.1;
-    if (this.frame > this.frames) {
-      this.frame = 0;
-    }
     pop();
   };
 
-  this.move = function(s) {
-    if (pressedKey.a) {
-      this.x += s * -1;
-      this.direction = 'left';
-    } else if (pressedKey.d) {
-      this.x += s * 1;
-      this.direction = 'right';
-    }
+  this.getBounds = function () {
+    return { x: this.x, y: this.y, w: this.size, h: this.size };
   };
-
 }
 
-function Food(){
-  this.x = floor(random(0, WIDTH));
-  this.y = 0;
-  this.width;
-  this.height;
-  this.speed = random(1, 4);
+// ----- Carrots -----
+function Food() {
+  this.size = CARROT_SIZE;
 
-  this.move = function() {
+  this.reset = function (initial = false) {
+    this.x = random(0, WIDTH - this.size);
+    this.y = initial ? random(-300, 0) : -this.size;
+    this.speed = random(1, 4);
+  };
+
+  this.update = function () {
     this.y += this.speed;
-
-    // reset to top when off-screen
-    if (this.y > height) {
-      this.y = 0;
-      this.x = floor(random(0, WIDTH)); // maybe change x too!
+    if (this.y > HEIGHT) {
+      this.reset();
     }
   };
 
-  this.draw = function() {
-    image(carrot, this.x, this.y, 40, 40);
+  this.draw = function () {
+    image(carrot, this.x, this.y, this.size, this.size);
   };
+
+  this.getBounds = function () {
+    return { x: this.x, y: this.y, w: this.size, h: this.size };
+  };
+
+  this.reset(true);
 }
 
-function keyPressed() {
-  pressedKey[key] = true;
-
-  if (key === ' ') {
-    if (!bnuy.isJumping) {
-      bnuy.vy = -15;         // jump strength
-      bnuy.isJumping = true; // prevent double jump
-    }
-  }
+// ----- Helpers -----
+function overlaps(a, b) {
+  return a.x < b.x + b.w &&
+         a.x + a.w > b.x &&
+         a.y < b.y + b.h &&
+         a.y + a.h > b.y;
 }
 
-
-function keyReleased(){
-  delete pressedKey[key];
-}
-
-function setup() {
-  createCanvas(WIDTH, HEIGHT);
-  bnuy = new Sprite(walk, 0, 260, 0.1);
-  for (let i = 0; i < foodNumber; i++) {
+function resetGame() {
+  score = 0;
+  lives = START_LIVES;
+  gameOver = false;
+  bnuy = new Sprite(walk, 0, GROUND_Y, 0.1);
+  foods = [];
+  for (let i = 0; i < CARROT_COUNT; i++) {
     foods.push(new Food());
   }
 }
 
+// ----- Input -----
+function keyPressed() {
+  if (gameOver) {
+    if (key === 'r' || key === 'R') resetGame();
+    return;
+  }
+  if (key === ' ') {
+    bnuy.jump();
+    return false; // stop the page from scrolling
+  }
+}
+
+// ----- p5 lifecycle -----
+function setup() {
+  createCanvas(WIDTH, HEIGHT);
+  resetGame();
+}
+
 function draw() {
   background(bg);
+
+  if (gameOver) {
+    drawGameOver();
+    return;
+  }
+
+  bnuy.update();
   bnuy.draw();
-  bnuy.move(2);
 
-  bnuy.y += bnuy.vy;
-  bnuy.vy += bnuy.gravity;
+  const bunnyBox = bnuy.getBounds();
 
-  // check ground collision
-  if (bnuy.y >= 260) {        // ground level
-    bnuy.y = 260;
-    bnuy.vy = 0;
-    bnuy.isJumping = false;
+  for (let f of foods) {
+    f.update();
+    f.draw();
+
+    if (overlaps(bunnyBox, f.getBounds())) {
+      score++;
+      f.reset();
+    }
   }
 
-  for (let i = 0; i < foods.length; i++) {
-    foods[i].move();
-    foods[i].draw();
-  }
+  drawHUD();
+}
+
+function drawHUD() {
+  fill(0);
+  noStroke();
+  textSize(20);
+  textAlign(LEFT, TOP);
+  text('Carrots: ' + score, 10, 10);
+  text('Lives: ' + lives, 10, 35);
+}
+
+function drawGameOver() {
+  fill(0, 150);
+  rect(0, 0, WIDTH, HEIGHT);
+  fill(255);
+  textAlign(CENTER, CENTER);
+  textSize(32);
+  text('Game Over', WIDTH / 2, HEIGHT / 2 - 30);
+  textSize(20);
+  text('Carrots: ' + score, WIDTH / 2, HEIGHT / 2);
+  text('Press R to restart', WIDTH / 2, HEIGHT / 2 + 35);
 }
