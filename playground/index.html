@@ -1,0 +1,574 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>p5.js Playground</title>
+<a
+  href="https://p5js.org/"
+  target="_blank"
+  rel="noopener noreferrer"
+  class="website-link"
+>
+  p5.js Website ↗
+</a>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #171725;
+  --panel: #222235;
+  --editor: #11111c;
+  --border: #38384f;
+  --accent: #8b70ff;
+  --text: #eeeeF5;
+  --muted: #9999ae;
+  --success: #50d6a0;
+  --danger: #ff777f;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+
+header {
+  min-height: 62px;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-size: 22px;
+}
+
+header h1 {
+  font-size: 17px;
+  margin: 0;
+  flex: 1;
+}
+
+button {
+  border: 0;
+  border-radius: 7px;
+  padding: 9px 15px;
+  color: white;
+  background: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+  transition: .2s;
+}
+
+button:hover {
+  filter: brightness(1.15);
+}
+
+button.secondary {
+  background: #404057;
+}
+
+button.danger {
+  background: #753c48;
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px;
+}
+
+.panel {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.panel-header {
+  height: 43px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 13px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.editor-area {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: var(--editor);
+}
+
+#lineNumbers {
+  width: 42px;
+  flex-shrink: 0;
+  padding: 13px 9px;
+  overflow: hidden;
+  text-align: right;
+  color: #62627b;
+  font: 13px/21px Consolas, monospace;
+  white-space: pre;
+  user-select: none;
+}
+
+#code {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 13px;
+  resize: none;
+  outline: none;
+  border: none;
+  border-left: 1px solid #29293c;
+  background: transparent;
+  color: #d9dcf2;
+  font: 13px/21px Consolas, monospace;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+}
+
+.preview-area {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px;
+  background: #141420;
+}
+
+#preview {
+  width: min(100%, 500px);
+  aspect-ratio: 1;
+  border: 2px solid #45455c;
+  border-radius: 8px;
+  background: black;
+}
+
+#status {
+  font-size: 12px;
+  color: var(--success);
+}
+
+#error {
+  width: min(100%, 500px);
+  max-height: 110px;
+  overflow: auto;
+  color: var(--danger);
+  font: 12px/1.5 Consolas, monospace;
+  white-space: pre-wrap;
+}
+
+footer {
+  min-height: 36px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.website-link {
+  color: #b9aaff;
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.website-link:hover {
+  color: white;
+  text-decoration: underline;
+}
+
+@media(max-width: 750px) {
+  body {
+    height: 100dvh;
+  }
+
+  header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  header h1 {
+    font-size: 14px;
+  }
+
+  header button {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  main {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .preview-area {
+    padding: 8px;
+  }
+
+  #preview {
+    width: min(100%, 300px);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <span class="logo">🎮</span>
+  <h1>p5.js Playground</h1>
+
+  <button id="run">▶ Run</button>
+  <button id="reset" class="secondary">↺ Reset</button>
+  <button id="clear" class="danger">Clear</button>
+</header>
+
+<main>
+
+  <!-- CODE EDITOR -->
+  <section class="panel">
+    <div class="panel-header">
+      <span>📝 JavaScript Editor</span>
+      <span id="saveStatus">Saved</span>
+    </div>
+
+    <div class="editor-area">
+      <div id="lineNumbers">1</div>
+      <textarea
+        id="code"
+        spellcheck="false"
+        autocomplete="off"
+        autocapitalize="off"
+        aria-label="JavaScript code editor"
+        placeholder="// Welcome to p5.js Playground!
+        //
+        // Try this example:
+        //
+        // function setup() {
+        //   createCanvas(400, 400);
+        // }
+        //
+        // function draw() {
+        //   background(30, 30, 46);
+        //   fill(139, 112, 255);
+        //   circle(mouseX, mouseY, 50);
+        // }
+        //
+        // Move your mouse to draw!"
+        ></textarea>
+    </div>
+  </section>
+
+  <!-- LIVE PREVIEW -->
+  <section class="panel">
+    <div class="panel-header">
+      <span>🖥 Live Preview</span>
+      <span id="status">Ready</span>
+    </div>
+
+    <div class="preview-area">
+      <iframe
+        id="preview"
+        sandbox="allow-scripts"
+        title="Game preview"
+      ></iframe>
+
+      <div id="error"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>p5.js Playground · JavaScript</span>
+  <span>Ctrl + Enter to run · Tab for indentation</span>
+</footer>
+
+<script>
+const P5_URL =
+  'https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js';
+
+const STORAGE_KEY = 'p5-playground-code';
+
+const STARTER = `let x = 200;
+let y = 200;
+let speed = 3;
+
+function setup() {
+  createCanvas(400, 400);
+}
+
+function draw() {
+  background(30, 30, 46);
+
+  if (keyIsDown(LEFT_ARROW)) x -= speed;
+  if (keyIsDown(RIGHT_ARROW)) x += speed;
+  if (keyIsDown(UP_ARROW)) y -= speed;
+  if (keyIsDown(DOWN_ARROW)) y += speed;
+
+  x = constrain(x, 20, width - 20);
+  y = constrain(y, 20, height - 20);
+
+  fill(139, 112, 255);
+  noStroke();
+  circle(x, y, 40);
+
+  fill(255);
+  textAlign(CENTER);
+  textSize(14);
+  text("Use arrow keys to move!", 200, 30);
+}`;
+
+const code = document.getElementById('code');
+const preview = document.getElementById('preview');
+const errorBox = document.getElementById('error');
+const status = document.getElementById('status');
+const lineNumbers = document.getElementById('lineNumbers');
+const saveStatus = document.getElementById('saveStatus');
+
+let saveTimer;
+let isReady = false;
+let pendingCode = null;
+
+// Update editor line numbers
+function updateLines() {
+  const count = code.value.split('\n').length;
+
+  lineNumbers.textContent = Array.from(
+    { length: count },
+    (_, i) => i + 1
+  ).join('\n');
+
+  lineNumbers.scrollTop = code.scrollTop;
+}
+
+// Save code automatically
+function saveCode() {
+  clearTimeout(saveTimer);
+
+  saveStatus.textContent = 'Saving...';
+
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, code.value);
+      saveStatus.textContent = '✓ Saved';
+    } catch (e) {
+      saveStatus.textContent = 'Save unavailable';
+    }
+  }, 400);
+}
+
+// Build a fresh isolated preview
+function run() {
+  errorBox.textContent = '';
+  status.textContent = 'Loading...';
+  status.style.color = '#50d6a0';
+
+  isReady = false;
+  pendingCode = code.value;
+
+  preview.srcdoc = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #000;
+  }
+  canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 100vh;
+    object-fit: contain;
+  }
+</style>
+</head>
+<body>
+<script>
+  function reportError(message) {
+    parent.postMessage({
+      type: 'p5-error',
+      message: String(message)
+    }, '*');
+  }
+
+  window.addEventListener('error', e => {
+    reportError(e.message || 'Unknown JavaScript error');
+  });
+
+  window.addEventListener('unhandledrejection', e => {
+    reportError(e.reason?.message || e.reason);
+  });
+
+  window.addEventListener('message', e => {
+    if (e.source !== parent || e.data?.type !== 'run-code') {
+      return;
+    }
+
+    try {
+      const script = document.createElement('script');
+      script.textContent = e.data.code;
+      document.body.appendChild(script);
+
+      parent.postMessage({ type: 'p5-running' }, '*');
+    } catch (error) {
+      reportError(error.message);
+    }
+  });
+
+  const library = document.createElement('script');
+  library.src = '${P5_URL}';
+
+  library.onload = () => {
+    parent.postMessage({ type: 'p5-ready' }, '*');
+  };
+
+  library.onerror = () => {
+    reportError('Could not load p5.js. Check your internet connection.');
+  };
+
+  document.head.appendChild(library);
+<\/script>
+</body>
+</html>`;
+
+  // Send code after the new iframe document is loaded
+  preview.onload = () => {
+    if (pendingCode !== null) {
+      preview.contentWindow.postMessage({
+        type: 'run-code',
+        code: pendingCode
+      }, '*');
+    }
+  };
+}
+
+// Receive preview messages
+window.addEventListener('message', e => {
+  if (e.source !== preview.contentWindow) return;
+
+  const data = e.data;
+
+  if (data?.type === 'p5-ready') {
+    isReady = true;
+    status.textContent = 'Running';
+  }
+
+  if (data?.type === 'p5-running') {
+    status.textContent = '✓ Running';
+    pendingCode = null;
+  }
+
+  if (data?.type === 'p5-error') {
+    errorBox.textContent = '⚠ Error: ' + data.message;
+    status.textContent = 'Error';
+    status.style.color = '#ff777f';
+  }
+});
+
+// Keyboard shortcuts and indentation
+code.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    run();
+  }
+
+  if (e.key === 'Tab') {
+    e.preventDefault();
+
+    const start = code.selectionStart;
+    const end = code.selectionEnd;
+
+    code.setRangeText('  ', start, end, 'end');
+
+    updateLines();
+    saveCode();
+  }
+});
+
+// Editor events
+code.addEventListener('input', () => {
+  updateLines();
+  saveCode();
+});
+
+code.addEventListener('scroll', () => {
+  lineNumbers.scrollTop = code.scrollTop;
+});
+
+// Run button
+document.getElementById('run').addEventListener('click', run);
+
+// Reset button
+document.getElementById('reset').addEventListener('click', () => {
+  if (!confirm('Reset your code to the starter example?')) return;
+
+  code.value = STARTER;
+  updateLines();
+  saveCode();
+  run();
+});
+
+// Clear button
+document.getElementById('clear').addEventListener('click', () => {
+  if (!confirm('Clear all code?')) return;
+
+  code.value = '';
+  updateLines();
+  saveCode();
+  run();
+});
+
+// Load saved code
+try {
+  code.value = localStorage.getItem(STORAGE_KEY) ?? STARTER;
+} catch (e) {
+  code.value = STARTER;
+}
+
+updateLines();
+run();
+
+</script>
+
+</body>
+</html>
