@@ -3,16 +3,70 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Bnuy</title>
-
-    <link rel="stylesheet" type="text/css" href="style.css">
-
-    <script src="libraries/p5.min.js"></script>
-    <script src="libraries/p5.sound.min.js"></script>
+    <title>P5js Playground</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        background: #1e1e2e;
+        color: #eee;
+        text-align: center;
+      }
+      header { padding: 20px; }
+      h1 { margin: 0 0 8px; }
+      nav button {
+        margin: 4px;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 6px;
+        background: #444;
+        color: #fff;
+        font-size: 15px;
+        cursor: pointer;
+      }
+      nav button.active { background: #7c5cff; }
+      .stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 16px;
+      }
+      iframe {
+        width: 400px;
+        height: 400px;
+        border: 2px solid #555;
+        border-radius: 8px;
+        background: #000;
+      }
+      .hint { font-size: 14px; opacity: 0.7; margin-top: 10px; }
+    </style>
   </head>
-
   <body>
-    <script src="sketch.js"></script>
+    <header>
+      <h1>Games Collection</h1>
+      <nav>
+        <button data-game="bnuy/index.html" class="active">Bnuy</button>
+        <button data-game="snake/index.html">Snek</button>
+        <button data-game="game3/index.html">Game 3</button>
+      </nav>
+    </header>
+
+    <div class="stage">
+      <iframe id="game" src="bnuy/index.html" title="Game"></iframe>
+      <p class="hint">Click inside the game to start controlling it.</p>
+    </div>
+
+    <script>
+      const frame = document.getElementById('game');
+      const buttons = document.querySelectorAll('nav button');
+
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          buttons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          frame.src = btn.dataset.game;
+        });
+      });
+    </script>
   </body>
 </html>

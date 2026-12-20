@@ -20,9 +20,9 @@ let lives = START_LIVES;
 let gameOver = false;
 
 function preload() {
-  walk = loadImage('/assets/bunny_walkkk.png');
-  bg = loadImage('/assets/background.jpg');
-  carrot = loadImage('/assets/carrot.png');
+  walk = loadImage('assets/bunny_walkkk.png');
+  bg = loadImage('assets/background.jpg');
+  carrot = loadImage('assets/carrot.png');
 }
 
 // ----- Bunny -----
